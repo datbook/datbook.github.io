@@ -48,8 +48,8 @@ google_analytics:
 
 # Your website URL (e.g. http://github.io or http://amitmerchant.com)
 # Used for Sitemap.xml and your RSS feed
-url: https://github.io
-enforce_ssl: https://github.io
+url: https://dat.github.io
+enforce_ssl: https://dat.github.io
 
 # If you're hosting your site at a Project repository on GitHub pages
 # (http://github.io)
