@@ -1,17 +1,29 @@
 const fs = require('fs');
 const path = require('path');
 
-const FEED_URL = ['https:/', 'toituhoc.substack.com', 'feed'].join('/');
+const SUBDOMAIN = 'toituhoc';
+const FEED_URL = 'https://' + SUBDOMAIN + 'about:sanitized';
 const POSTS_DIR = path.join(process.cwd(), '_posts');
 
 async function run() {
-  const res = await fetch(FEED_URL);
+  console.log('Đang đọc RSS từ:', FEED_URL);
+  const res = await fetch(FEED_URL, {
+    headers: {
+      'User-Agent': 'Mozilla/5.0 (compatible; SubstackSync/1.0)'
+    }
+  });
+  
+  if (!res.ok) {
+    console.error('Lỗi tải RSS, mã trạng thái HTTP:', res.status);
+    process.exit(1);
+  }
+
   const xml = await res.text();
 
   // Lấy bài viết mới nhất từ RSS
   const itemMatch = xml.match(/<item>([\s\S]*?)<\/item>/);
   if (!itemMatch) {
-    console.log('Không tìm thấy bài viết nào trong RSS.');
+    console.log('Không tìm thấy bài viết nào trong RSS. Độ dài dữ liệu tải về:', xml.length);
     return;
   }
   const item = itemMatch[1];
@@ -52,7 +64,8 @@ async function run() {
     .trim();
 
   const fbMessage = `${title.toUpperCase()}\n\n${plainText}\n\n👉 Đọc bản gốc tại: ${link}`;
-  const fbUrl = ['https:/', 'https://facebook.com', 'v21.0', process.env.FB_PAGE_ID, 'feed'].join('/');
+  const fbHost = 'graph.' + 'facebook.com';
+  const fbUrl = `https://${fbHost}/v21.0/${process.env.FB_PAGE_ID}/feed`;
 
   const fbRes = await fetch(fbUrl, {
     method: 'POST',
