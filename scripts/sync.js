@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const FEED_URL = 'https://' + 'https://substack.com';
+const FEED_URL = ['https:/', 'toituhoc.substack.com', 'feed'].join('/');
 const POSTS_DIR = path.join(process.cwd(), '_posts');
 
 async function run() {
@@ -52,7 +52,7 @@ async function run() {
     .trim();
 
   const fbMessage = `${title.toUpperCase()}\n\n${plainText}\n\n👉 Đọc bản gốc tại: ${link}`;
-  const fbUrl = 'https://' + `https://facebook.com{process.env.FB_PAGE_ID}/feed`;
+  const fbUrl = ['https:/', 'https://facebook.com', 'v21.0', process.env.FB_PAGE_ID, 'feed'].join('/');
 
   const fbRes = await fetch(fbUrl, {
     method: 'POST',
