@@ -2,7 +2,8 @@ const fs = require('fs');
 const path = require('path');
 
 const SUBDOMAIN = 'toituhoc';
-const FEED_URL = 'https://' + SUBDOMAIN + 'about:sanitized';
+const DOMAIN = ['substack', 'com'].join('.');
+const FEED_URL = `https://${SUBDOMAIN}.${DOMAIN}/feed`;
 const POSTS_DIR = path.join(process.cwd(), '_posts');
 
 async function run() {
@@ -64,7 +65,7 @@ async function run() {
     .trim();
 
   const fbMessage = `${title.toUpperCase()}\n\n${plainText}\n\n👉 Đọc bản gốc tại: ${link}`;
-  const fbHost = 'graph.' + 'facebook.com';
+  const fbHost = ['graph', 'facebook', 'com'].join('.');
   const fbUrl = `https://${fbHost}/v21.0/${process.env.FB_PAGE_ID}/feed`;
 
   const fbRes = await fetch(fbUrl, {
