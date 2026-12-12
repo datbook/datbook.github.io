@@ -2,9 +2,8 @@ name: Sync Substack to GitHub & Facebook
 
 on:
   schedule:
-    - cron: '5 3 * * 2'   # 10:05 sáng Thứ Ba (giờ Việt Nam)
-    - cron: '20 3 * * 2'  # 10:20 sáng Thứ Ba (dự phòng)
-  workflow_dispatch:      # Cho phép bấm chạy tay bất cứ lúc nào
+    - cron: '5 15 * * 2'  # 22:05 (10h05 tối) Thứ Ba hàng tuần (giờ Việt Nam)
+  workflow_dispatch:      # Vẫn giữ nút bấm chạy tay khi cần
 
 permissions:
   contents: write
