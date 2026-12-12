@@ -7,7 +7,6 @@ const FEED_URL = `https://${SUBDOMAIN}.${DOMAIN}/feed`;
 const POSTS_DIR = path.join(process.cwd(), '_posts');
 
 async function getLatestPost() {
-  // Cách 1: Thử tải trực tiếp kèm header giống trình duyệt thật
   try {
     const res = await fetch(FEED_URL, {
       headers: {
@@ -22,8 +21,7 @@ async function getLatestPost() {
     }
   } catch (e) {}
 
-  // Cách 2: Nếu bị chặn 403, tự động lấy qua proxy trung gian rss2json
-  console.log('Truy cập trực tiếp bị chặn 403, đang chuyển sang lấy qua cổng trung gian...');
+  console.log('Đang lấy dữ liệu qua cổng trung gian...');
   const proxyHost = ['api', 'rss2json', 'com'].join('.');
   const proxyUrl = `https://${proxyHost}/v1/api.json?rss_url=${encodeURIComponent(FEED_URL)}`;
   const proxyRes = await fetch(proxyUrl);
@@ -69,35 +67,37 @@ async function run() {
   const { title, link, pubDate, htmlContent } = post;
   console.log('Tìm thấy bài viết:', title);
 
-  // Tạo tên file chuẩn Jekyll: YYYY-MM-DD-slug.md
   const dateStr = pubDate.toISOString().split('T')[0];
   const slug = link.split('/p/')[1]?.replace(/[^a-z0-9-]/gi, '') || 'post';
   const filePath = path.join(POSTS_DIR, `${dateStr}-${slug}.md`);
 
-  // Nếu bài đã tồn tại thì dừng lại để tránh đăng trùng lên Facebook
   if (fs.existsSync(filePath)) {
     console.log('Bài viết này đã được đồng bộ trước đó:', filePath);
     return;
   }
 
-  // 1. Lưu bài viết lên GitHub Pages
+  // 1. Lưu bài viết lên GitHub Pages (vẫn giữ nguyên hình ảnh và định dạng gốc cho web)
   if (!fs.existsSync(POSTS_DIR)) fs.mkdirSync(POSTS_DIR, { recursive: true });
   const mdContent = `---\nlayout: post\ntitle: "${title.replace(/"/g, '\\"')}"\ndate: ${pubDate.toISOString()}\ncanonical_url: "${link}"\n---\n\n${htmlContent}\n`;
   fs.writeFileSync(filePath, mdContent, 'utf8');
   console.log('Đã lưu bài mới vào GitHub Pages:', filePath);
 
-  // 2. Chuyển nội dung sang văn bản sạch và đăng lên Facebook Page
+  // 2. Đăng nguyên bài viết dạng văn bản thuần lên Facebook Page (không hình, không link)
   const plainText = htmlContent
     .replace(/<\/p>/gi, '\n\n')
+    .replace(/<\/h[1-6]>/gi, '\n\n')
+    .replace(/<li>/gi, '• ')
+    .replace(/<\/li>/gi, '\n')
     .replace(/<br\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
+    .replace(/\n{3,}/g, '\n\n')
     .trim();
 
-  const fbMessage = `${title.toUpperCase()}\n\n${plainText}\n\n👉 Đọc bản gốc tại: ${link}`;
+  const fbMessage = `${title.toUpperCase()}\n\n${plainText}`;
   const fbHost = ['graph', 'facebook', 'com'].join('.');
   const fbUrl = `https://${fbHost}/v21.0/${process.env.FB_PAGE_ID}/feed`;
 
@@ -106,14 +106,13 @@ async function run() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       message: fbMessage,
-      link: link,
       access_token: process.env.FB_PAGE_TOKEN
     })
   });
 
   const fbData = await fbRes.json();
   if (fbData.id) {
-    console.log('Đã đăng lên Facebook Page thành công! Post ID:', fbData.id);
+    console.log('Đã đăng bài viết thuần chữ lên Facebook Page thành công! Post ID:', fbData.id);
   } else {
     console.error('Lỗi đăng Facebook:', fbData);
     process.exit(1);
